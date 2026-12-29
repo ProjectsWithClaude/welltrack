@@ -239,8 +239,8 @@ The main screen after login. Shows:
 - `DELETE /api/symptom-logs/:id`
 
 ### Mood Logs
-- `GET /api/mood-logs?startDate=&endDate=`
-- `POST /api/mood-logs`
+- `GET /api/mood-logs?startDate=&endDate=` - newest first; optional, inclusive YYYY-MM-DD days in the user's timezone
+- `POST /api/mood-logs` - `logged_at` defaults to now
 - `PATCH /api/mood-logs/:id`
 - `DELETE /api/mood-logs/:id`
 
