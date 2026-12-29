@@ -17,8 +17,6 @@ out/
 .env.production.local
 .env*.local
 
-# MCP config (may contain tokens; see mcp.example.json)
-.mcp.json
 
 # Logs
 logs/
