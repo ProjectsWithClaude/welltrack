@@ -51,3 +51,18 @@ export const dateRangeSchema = z
   });
 
 export type DateRange = z.output<typeof dateRangeSchema>;
+
+// Not z.coerce, which would accept "", " 5" and repeated parameters.
+const wholeNumberSchema = z
+  .string()
+  .regex(/^\d+$/, { abort: true, message: 'Must be a whole number' })
+  .transform(Number);
+
+/** Query string fields of paginated lists. Add them to a list's schema with `safeExtend`. */
+export const paginationSchema = z.strictObject({
+  limit: wholeNumberSchema.pipe(z.int().min(1).max(100)).default(50),
+  // Capped at a 32-bit integer so absurd values get a 400 instead of reaching the database.
+  offset: wholeNumberSchema.pipe(z.int().max(2_147_483_647)).default(0),
+});
+
+export type Pagination = z.output<typeof paginationSchema>;

@@ -233,8 +233,8 @@ The main screen after login. Shows:
 - `DELETE /api/symptoms/:id` - delete custom (also deletes its logs)
 
 ### Symptom Logs
-- `GET /api/symptom-logs?startDate=&endDate=&limit=&offset=`
-- `POST /api/symptom-logs`
+- `GET /api/symptom-logs?startDate=&endDate=&limit=&offset=` - newest first; dates work as for mood logs. Returns a page (`items`, `total`, `limit`, `offset`); `limit` defaults to 50, at most 100
+- `POST /api/symptom-logs` - `logged_at` defaults to now
 - `PATCH /api/symptom-logs/:id`
 - `DELETE /api/symptom-logs/:id`
 
