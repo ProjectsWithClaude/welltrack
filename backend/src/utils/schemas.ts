@@ -14,3 +14,40 @@ const isTimeZone = (value: string): boolean => {
 export const timezoneSchema = z.string().refine(isTimeZone, 'Must be an IANA time zone');
 
 export const displayNameSchema = z.string().trim().min(1).max(100);
+
+// Keeps timestamps in a range that JavaScript, PostgreSQL and time zone shifts all handle.
+const isSupportedYear = (value: string): boolean => {
+  const year = Number(value.slice(0, 4));
+  return year >= 1900 && year < 2200;
+};
+
+/** When a logged event happened: ISO 8601 with an offset or "Z". */
+export const loggedAtSchema = z.iso
+  .datetime({ offset: true, abort: true })
+  .refine(isSupportedYear, 'Must be between the years 1900 and 2199')
+  .transform((value) => new Date(value));
+
+/** Optional free text on a log. Blank text is stored as null. */
+export const notesSchema = z
+  .string()
+  .trim()
+  .max(2000)
+  // PostgreSQL text columns can't store null characters.
+  .refine((value) => !value.includes('\0'), 'Must not contain null characters')
+  .transform((value) => value || null)
+  .nullable();
+
+const daySchema = z.iso
+  .date({ abort: true })
+  .refine(isSupportedYear, 'Must be between the years 1900 and 2199')
+  .optional();
+
+/** Query string of log lists: inclusive YYYY-MM-DD days, either of which can be left out. */
+export const dateRangeSchema = z
+  .strictObject({ startDate: daySchema, endDate: daySchema })
+  .refine(({ startDate, endDate }) => !startDate || !endDate || startDate <= endDate, {
+    path: ['endDate'],
+    message: 'Must not be before startDate',
+  });
+
+export type DateRange = z.output<typeof dateRangeSchema>;
