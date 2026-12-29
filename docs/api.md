@@ -313,3 +313,76 @@ Response: `200 OK` with the updated symptom, in the same format as above.
 Deletes a custom symptom **and all of its logs**. To keep the history, set `isActive` to `false` instead. Deleting a system symptom returns `403`.
 
 Response: `204 No Content`
+
+## Mood Logs
+
+Users can only access their own logs; another user's log returns `404`. `loggedAt` is when the mood was felt, and `createdAt` is when the entry was saved.
+
+### List Mood Logs
+
+`GET /api/mood-logs?startDate=2026-12-01&endDate=2026-12-29` (requires auth)
+
+Returns logs ordered by `loggedAt`, newest first. `startDate` and `endDate` are optional `YYYY-MM-DD` days in the user's `timezone`, and both are included in the range. Leave one out for an open-ended range, or both to get every log.
+
+Response: `200 OK`
+
+```json
+[
+  {
+    "id": "c2a4a7de-6a55-4a0e-9d53-1f3f3f0c9b44",
+    "moodScore": 4,
+    "energyLevel": 3,
+    "stressLevel": 2,
+    "notes": "Slept well",
+    "loggedAt": "2026-12-29T08:30:00.000Z",
+    "createdAt": "2026-12-29T08:31:12.000Z"
+  }
+]
+```
+
+### Create Mood Log
+
+`POST /api/mood-logs` (requires auth)
+
+Only `moodScore` is required.
+
+| Field | Value |
+| --- | --- |
+| `moodScore` | Whole number from 1 (bad) to 5 (great) |
+| `energyLevel`, `stressLevel` | Whole number from 1 to 5, or `null` |
+| `notes` | Up to 2000 characters, or `null`. Blank notes are stored as `null` |
+| `loggedAt` | ISO 8601 time with an offset or `Z`. Defaults to now; set it to backfill an entry |
+
+Request:
+
+```json
+{
+  "moodScore": 4,
+  "energyLevel": 3,
+  "stressLevel": 2,
+  "notes": "Slept well",
+  "loggedAt": "2026-12-29T08:30:00Z"
+}
+```
+
+Response: `201 Created` with the log, in the same format as above.
+
+### Update Mood Log
+
+`PATCH /api/mood-logs/:id` (requires auth)
+
+Send at least one of the fields above. Omitted fields stay as they are; `null` clears `energyLevel`, `stressLevel`, or `notes`.
+
+Request:
+
+```json
+{ "moodScore": 5, "notes": null }
+```
+
+Response: `200 OK` with the updated log, in the same format as above.
+
+### Delete Mood Log
+
+`DELETE /api/mood-logs/:id` (requires auth)
+
+Response: `204 No Content`
