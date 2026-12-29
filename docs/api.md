@@ -314,6 +314,91 @@ Deletes a custom symptom **and all of its logs**. To keep the history, set `isAc
 
 Response: `204 No Content`
 
+## Symptom Logs
+
+Users can only access their own logs; another user's log returns `404`. `loggedAt` is when the symptom was felt, and `createdAt` is when the entry was saved.
+
+### List Symptom Logs
+
+`GET /api/symptom-logs?startDate=2026-12-01&endDate=2026-12-29&limit=50&offset=0` (requires auth)
+
+Returns one page of logs ordered by `loggedAt`, newest first. All parameters are optional.
+
+| Parameter | Value |
+| --- | --- |
+| `startDate`, `endDate` | `YYYY-MM-DD` days in the user's `timezone`, both included in the range. Leave one out for an open-ended range |
+| `limit` | Logs per page, from 1 to 100. Defaults to 50 |
+| `offset` | How many logs to skip. Defaults to 0 |
+
+`total` counts all matching logs, so there are more pages while `offset` plus the number of `items` is less than `total`.
+
+Response: `200 OK`
+
+```json
+{
+  "items": [
+    {
+      "id": "5d0c8f0b-3e0a-4a43-8a55-6c1f0a7f2e10",
+      "symptomId": "0b0e7c1e-5c0f-4b57-9d0e-3a3f0f6f8f11",
+      "symptomName": "Headache",
+      "severity": 7,
+      "notes": "Started after lunch",
+      "loggedAt": "2026-12-29T13:30:00.000Z",
+      "createdAt": "2026-12-29T13:31:12.000Z"
+    }
+  ],
+  "total": 1,
+  "limit": 50,
+  "offset": 0
+}
+```
+
+### Create Symptom Log
+
+`POST /api/symptom-logs` (requires auth)
+
+Only `symptomId` and `severity` are required.
+
+| Field | Value |
+| --- | --- |
+| `symptomId` | A system symptom or one of the user's own, even if hidden. Any other returns `404` |
+| `severity` | Whole number from 1 (mild) to 10 (severe) |
+| `notes` | Up to 2000 characters, or `null`. Blank notes are stored as `null` |
+| `loggedAt` | ISO 8601 time with an offset or `Z`. Defaults to now; set it to backfill an entry |
+
+Request:
+
+```json
+{
+  "symptomId": "0b0e7c1e-5c0f-4b57-9d0e-3a3f0f6f8f11",
+  "severity": 7,
+  "notes": "Started after lunch",
+  "loggedAt": "2026-12-29T13:30:00Z"
+}
+```
+
+Response: `201 Created` with the log, in the same format as an item above.
+
+### Update Symptom Log
+
+`PATCH /api/symptom-logs/:id` (requires auth)
+
+Send at least one of the fields above. Omitted fields stay as they are; `null` clears `notes`.
+
+Request:
+
+```json
+{ "severity": 5, "notes": null }
+```
+
+Response: `200 OK` with the updated log, in the same format as above.
+
+### Delete Symptom Log
+
+`DELETE /api/symptom-logs/:id` (requires auth)
+
+Response: `204 No Content`
+
 ## Mood Logs
 
 Users can only access their own logs; another user's log returns `404`. `loggedAt` is when the mood was felt, and `createdAt` is when the entry was saved.
