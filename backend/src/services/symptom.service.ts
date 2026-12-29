@@ -35,7 +35,14 @@ const toDto = (row: SymptomRow): SymptomDto => ({
   isSystem: row.userId === null,
 });
 
-async function findSymptom(userId: string, id: string): Promise<SymptomRow> {
+/**
+ * Finds a system symptom or one of the user's own, including hidden ones.
+ * @param userId - The ID of the authenticated user
+ * @param id - The symptom ID
+ * @returns The symptom row
+ * @throws AppError 404 if the symptom doesn't exist or belongs to another user
+ */
+export async function findSymptom(userId: string, id: string): Promise<SymptomRow> {
   const symptom = await prisma.symptom.findFirst({
     where: { id, ...availableTo(userId) },
     include: withHiddenBy(userId),
