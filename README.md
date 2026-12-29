@@ -79,6 +79,16 @@ The frontend needs no configuration in development. To point it at another API, 
 
 Password reset emails aren't set up yet. Outside production, the reset link is printed in the backend's terminal instead; open it to choose a new password. In production nothing is sent.
 
+## MCP servers (optional)
+
+`mcp.example.json` configures the GitHub MCP server for Claude Code. To use it, from the repo root:
+
+```sh
+cp mcp.example.json .mcp.json          # PowerShell: Copy-Item mcp.example.json .mcp.json
+```
+
+Then set `GITHUB_PERSONAL_ACCESS_TOKEN` to a GitHub personal access token in the shell you start Claude Code from; don't put a token in `mcp.example.json`.
+
 ## Scripts
 
 Backend scripts, run from `backend/`:
