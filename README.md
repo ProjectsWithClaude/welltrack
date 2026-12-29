@@ -89,6 +89,23 @@ cp mcp.example.json .mcp.json          # PowerShell: Copy-Item mcp.example.json 
 
 Then set `GITHUB_PERSONAL_ACCESS_TOKEN` to a GitHub personal access token in the shell you start Claude Code from; don't put a token in `mcp.example.json`.
 
+## Claude Code observability (optional)
+
+`docker/` has a local stack that records your Claude Code usage (sessions, tokens, cost and logs) and shows it in a Grafana dashboard. It's separate from the app and its database, so you don't need it to run WellTrack.
+
+**1. Start the stack.** From the repo root:
+
+```sh
+cd docker
+docker compose up -d
+```
+
+**2. Turn on telemetry.** Add the variables listed in [docker/README.md](docker/README.md#point-claude-code-at-it) to your user settings, `~/.claude/settings.json`, then restart Claude Code. They apply to all your projects. Claude Code ignores them in this repo's `.claude/settings.json`.
+
+**3. Open the dashboard** at http://localhost:3001, under Dashboards → Claude Code. It stays empty until a Claude Code session sends data.
+
+Grafana needs no login, so its port and the collector's only accept connections from your own computer. To stop the stack, run `docker compose down` in `docker/`; adding `-v` also deletes the recorded data.
+
 ## Scripts
 
 Backend scripts, run from `backend/`:
@@ -125,4 +142,5 @@ Frontend scripts, run from `frontend/`:
 - [API reference](docs/api.md)
 - [How authentication works](docs/authentication.md)
 - [The User model and what depends on it](docs/user-model.md)
+- [Claude Code observability stack](docker/README.md)
 - [Requirements](documents/Requirements.md)
