@@ -88,18 +88,7 @@ Resolve these with the user when the work reaches them, and update `Requirements
 - Keep the look calming and non-clinical, using soft teal and sage rather than harsh blues.
 
 ## Git workflow
-1. Create a new branch named feature/<task-number>-<brief-description> before starting work
-2. Make atomic commits with conventional commit messages:
-    - feat: for new features
-    - fix: for bug fixes
-    - docs: for documentation
-    - test: for tests
-    - refactor: for refactoring
-3. After completing a task, create a pull request with:
-    - A descriptive title matching the task
-    - A summary of changes made
-    - Any testing notes or considerations
-4. Update the task checkbox in TASKS.md to mark it complete
+Use the `git-workflow` skill before starting a task (it creates the branch) and when finishing one (pull request), and the `commit-changes` skill to commit.
 
 ## Testing Requirments
 Before marking any task as complete:
