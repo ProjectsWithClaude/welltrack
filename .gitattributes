@@ -1,0 +1,2 @@
+# Bash fails on CRLF, which Git for Windows would otherwise check out
+.claude/hooks/*.sh text eol=lf
